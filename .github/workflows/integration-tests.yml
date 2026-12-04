@@ -2,9 +2,30 @@ name: Integration Tests (Practice 6)
 
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: 'Maven-профиль для запуска'
+        required: true
+        type: choice
+        default: 'integration-tests'
+        options:
+          - 'integration-tests'
+          - 'card-management'
+          - 'authorization'
+          - 'transaction-logger'
+          - 'all'
+      passes:
+        description: 'Количество прогонов подряд (2 = проверка детерминизма)'
+        required: true
+        type: choice
+        default: '2'
+        options:
+          - '2'
+          - '1'
   push:
     branches:
-      - '**'
+      - 'practic-6*'
+      - 'practice-6*'
     paths-ignore:
       - 'docs/**'
       - 'tz/**'
@@ -31,10 +52,11 @@ jobs:
           cache: 'maven'
 
       - name: Run checkstyle
-        run: mvn -f services/pom.xml -Pintegration-tests checkstyle:check
+        run: mvn -f services/pom.xml -P${{ inputs.profile || 'integration-tests' }} checkstyle:check
 
       - name: Run integration tests (pass 1)
-        run: mvn -f services/pom.xml -Pintegration-tests verify -Dcheckstyle.skip=true
+        run: mvn -f services/pom.xml -P${{ inputs.profile || 'integration-tests' }} verify -Dcheckstyle.skip=true
 
       - name: Run integration tests (pass 2 - determinism check)
-        run: mvn -f services/pom.xml -Pintegration-tests verify -Dcheckstyle.skip=true
+        if: github.event_name != 'workflow_dispatch' || inputs.passes == '2'
+        run: mvn -f services/pom.xml -P${{ inputs.profile || 'integration-tests' }} verify -Dcheckstyle.skip=true
