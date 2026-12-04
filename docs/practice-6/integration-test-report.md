@@ -17,7 +17,7 @@
 ### Ключевой пример: `LimitUsageRepository.upsertLimitUsage`
 
 В практике 4 (`AuthServiceImplTest`) метод `limitUsageRepository.upsertLimitUsage(...)` подменялся заглушкой Mockito (`when(...).thenReturn(1)` / `thenReturn(0)`). Это позволяло быстро проверить ветвление в `AuthServiceImpl` (коды `00` и `61`), но оставляло непроверенной саму логику SQL-запроса:
-- синтаксис PostgreSQL-специфичных конструкций (`gen_random_uuid()`, `DATE_TRUNC('month', CAST(:date AS date))`, `ON CONFLICT (pan, usage_date) DO UPDATE`);
+- синтаксис PostgreSQL - специфичных конструкций (`gen_random_uuid()`, `DATE_TRUNC('month', CAST(:date AS date))`, `ON CONFLICT (pan, usage_date) DO UPDATE`);
 - корректность вычисления `monthly_amount` при первой записи на новую дату месяца по последнему значению за текущий месяц;
 - атомарную проверку обоих условий `WHERE limit_usage.daily_amount + :amount <= :dailyLimit AND limit_usage.monthly_amount + :amount <= :monthlyLimit` при конфликте по `(pan, usage_date)`;
 - совместимость JPA-сущности `LimitUsage` (создаваемой Hibernate) с возвращаемыми типами и ограничениями.
