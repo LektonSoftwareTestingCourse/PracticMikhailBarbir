@@ -70,7 +70,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(1);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("APPROVED");
@@ -89,7 +89,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(0);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("10001")), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("10001")), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -107,7 +107,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("200001")), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("200001")), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -123,7 +123,7 @@ class AuthServiceImplTest {
         when(cardManagementClient.getCard(PAN)).thenThrow(new CardNotFoundException(PAN));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -149,7 +149,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -166,7 +166,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -184,7 +184,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(0);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -201,7 +201,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("1000")), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("1000")), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -230,7 +230,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(upsertResult);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo(expectedStatus);
@@ -248,7 +248,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(1);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(balance), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(balance), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("APPROVED");
@@ -264,7 +264,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -282,7 +282,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(1);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("APPROVED");
@@ -345,7 +345,7 @@ class AuthServiceImplTest {
         }
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo(expectedStatus);
@@ -364,7 +364,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("1000.00")), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(new BigDecimal("1000.00")), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -383,7 +383,7 @@ class AuthServiceImplTest {
         when(limitUsageRepository.upsertLimitUsage(any(), any(), any(), any(), any())).thenReturn(0);
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
@@ -400,7 +400,7 @@ class AuthServiceImplTest {
         when(binLookupClient.getIssuerId(PAN)).thenReturn(Optional.of(ISSUER_ID));
 
         // Act
-        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), REQUEST_TIME);
+        AuthorizationResponse response = authService.authorize(validRequest(AMOUNT), Instant.now());
 
         // Assert
         assertThat(response.status()).isEqualTo("DECLINED");
