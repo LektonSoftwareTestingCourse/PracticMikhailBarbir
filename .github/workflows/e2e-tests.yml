@@ -1,0 +1,75 @@
+name: E2E Tests (Practice 7)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'practic-7*'
+      - 'practice-7*'
+    paths-ignore:
+      - 'docs/**'
+      - 'tz/**'
+      - '**/*.md'
+      - '**/*.puml'
+      - '**/*.png'
+
+concurrency:
+  group: e2e-tests-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Normalize GHCR namespace to lowercase
+        run: echo "GHCR_USER=${OWNER,,}" >> "$GITHUB_ENV"
+        env:
+          OWNER: ${{ github.repository_owner }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Create .env file
+        run: cp .env.example .env
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker images
+        run: docker compose build
+        env:
+          GHCR_USER: ${{ env.GHCR_USER }}
+
+      - name: Start all services
+        run: docker compose up -d
+        env:
+          GHCR_USER: ${{ env.GHCR_USER }}
+
+      - name: Wait for services to be ready (health-check retries)
+        run: |
+          curl --retry 45 --retry-delay 2 --retry-all-errors -sf http://localhost:8080/health
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sf http://localhost:8097/actuator/health
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sf http://localhost:8096/actuator/health
+          curl --retry 30 --retry-delay 2 --retry-all-errors -sf -u smp:smp http://localhost:15672/api/aliveness-test/%2F
+          docker compose ps
+
+      - name: Run checkstyle on e2e-tests
+        run: mvn -f services/pom.xml -pl e2e-tests -am checkstyle:check
+
+      - name: Run E2E tests
+        run: mvn -f services/pom.xml -pl e2e-tests -am test -DskipE2eTests=false
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
