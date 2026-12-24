@@ -6,6 +6,8 @@ on:
     branches:
       - 'practic-7*'
       - 'practice-7*'
+      - 'practic-8*'
+      - 'practice-8*'
     paths-ignore:
       - 'docs/**'
       - 'tz/**'
@@ -65,6 +67,49 @@ jobs:
 
       - name: Run E2E tests
         run: mvn -f services/pom.xml -pl e2e-tests -am test -DskipE2eTests=false
+
+      - name: Download previous Allure history
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PREV_RUN_ID=$(gh run list --workflow="e2e-tests.yml" --branch="${{ github.ref_name }}" --status=completed --limit=1 --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)
+          if [ -n "$PREV_RUN_ID" ] && [ "$PREV_RUN_ID" != "null" ]; then
+            gh run download "$PREV_RUN_ID" -n "allure-history-e2e" -D allure-history 2>/dev/null || true
+          fi
+
+      - name: Restore Allure history into results
+        if: always()
+        run: |
+          if [ -d "allure-history" ]; then
+            mkdir -p "services/e2e-tests/allure-results/history"
+            cp -r allure-history/. "services/e2e-tests/allure-results/history/" 2>/dev/null || true
+          fi
+
+      - name: Generate Allure report
+        if: always()
+        run: |
+          if [ -d "services/e2e-tests/allure-results" ]; then
+            mvn -f services/pom.xml -pl e2e-tests allure:report
+          fi
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-e2e
+          path: services/e2e-tests/target/site/allure-maven-plugin/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload Allure history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-history-e2e
+          path: services/e2e-tests/target/site/allure-maven-plugin/history/
+          retention-days: 30
+          if-no-files-found: ignore
 
       - name: Show logs on failure
         if: failure()

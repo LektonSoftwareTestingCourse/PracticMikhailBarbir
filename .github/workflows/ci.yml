@@ -100,6 +100,49 @@ jobs:
         path: services/${{ matrix.service }}/target/site/jacoco/
         if-no-files-found: ignore
 
+    - name: Download previous Allure history
+      if: always()
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        PREV_RUN_ID=$(gh run list --workflow="ci.yml" --branch="${{ github.ref_name }}" --status=completed --limit=1 --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)
+        if [ -n "$PREV_RUN_ID" ] && [ "$PREV_RUN_ID" != "null" ]; then
+          gh run download "$PREV_RUN_ID" -n "allure-history-${{ matrix.service }}" -D allure-history 2>/dev/null || true
+        fi
+
+    - name: Restore Allure history into results
+      if: always()
+      run: |
+        if [ -d "allure-history" ]; then
+          mkdir -p "services/${{ matrix.service }}/allure-results/history"
+          cp -r allure-history/. "services/${{ matrix.service }}/allure-results/history/" 2>/dev/null || true
+        fi
+
+    - name: Generate Allure report
+      if: always()
+      run: |
+        if [ -d "services/${{ matrix.service }}/allure-results" ]; then
+          mvn -f services/pom.xml -P${{ matrix.service }} -pl ${{ matrix.service }} allure:report
+        fi
+
+    - name: Upload Allure report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-report-${{ matrix.service }}
+        path: services/${{ matrix.service }}/target/site/allure-maven-plugin/
+        retention-days: 30
+        if-no-files-found: ignore
+
+    - name: Upload Allure history
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: allure-history-${{ matrix.service }}
+        path: services/${{ matrix.service }}/target/site/allure-maven-plugin/history/
+        retention-days: 30
+        if-no-files-found: ignore
+
   frontend-dashboard:
     runs-on: ubuntu-latest
     needs: base-lint
